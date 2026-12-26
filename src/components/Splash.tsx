@@ -16,23 +16,23 @@ function alreadySeen() {
 const seen = alreadySeen();
 
 /**
- * Entrada do app: a logo já está no lugar, a luz dá a volta na casa, o nome aparece e a
- * tela atravessa a porta. Uma vez por abertura; um toque pula. O app carrega
- * por baixo enquanto isso.
+ * Entrada do app: a logo fica parada no lugar, a luz dá a volta na casa, o nome
+ * aparece e o app abre direto, sem zoom nem esmaecer. Uma vez por abertura; um
+ * toque pula. O app carrega por baixo enquanto isso.
  */
 export function Splash() {
-  const [phase, setPhase] = useState<'in' | 'out' | 'done'>(seen || !settings().intro ? 'done' : 'in');
+  const [open, setOpen] = useState(!seen && settings().intro);
 
   useEffect(() => {
-    if (phase === 'done') return;
+    if (!open) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const timer = setTimeout(() => setPhase(phase === 'in' ? 'out' : 'done'), phase === 'in' ? (reduced ? 900 : 2100) : reduced ? 200 : 650);
+    const timer = setTimeout(() => setOpen(false), reduced ? 900 : 2100);
     return () => clearTimeout(timer);
-  }, [phase]);
+  }, [open]);
 
-  if (phase === 'done') return null;
+  if (!open) return null;
   return (
-    <div className={`entrada ${phase === 'out' ? 'entrada-sai' : ''}`} onClick={() => setPhase('out')} role="presentation">
+    <div className="entrada" onClick={() => setOpen(false)} role="presentation">
       <div className="entrada-cena">
         <div className="entrada-logo">
           <img src={LOGO} alt="" decoding="sync" width={224} height={224} />
