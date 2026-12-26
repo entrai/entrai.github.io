@@ -39,7 +39,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
-        globIgnores: ['404.html'],
+        // A foto do login não vai para a memória do aparelho: o cliente do link nunca a vê.
+        globIgnores: ['404.html', '**/login-*'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

@@ -1,14 +1,15 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import ROOM from '../assets/login-quarto.webp';
 import { ErrorText } from '../components/Feedback';
 import { errorMessage } from '../lib/api';
 import { APP_NAME, LOGO } from '../lib/brand';
 import { appUrl, isGoogleEnabled, supabase } from '../lib/supabase';
 
 type Mode = 'entrar' | 'criar' | 'recuperar';
-const TEXT: Record<Mode, { title: string; button: string }> = {
-  entrar: { title: 'Entre na sua conta', button: 'Entrar' },
-  criar: { title: 'Crie sua conta', button: 'Criar conta' },
-  recuperar: { title: 'Recupere sua senha', button: 'Enviar link' },
+const TEXT: Record<Mode, { button: string; busy: string }> = {
+  entrar: { button: 'Entrar', busy: 'Entrando…' },
+  criar: { button: 'Criar conta', busy: 'Criando conta…' },
+  recuperar: { button: 'Enviar link', busy: 'Enviando…' },
 };
 
 /** Volta para a página atual: quem abriu um convite não o perde ao entrar. */
@@ -27,13 +28,37 @@ function translate(err: unknown): string {
   }
 }
 
+const GoogleLogo = () => (
+  <svg viewBox="0 0 48 48" className="size-5" aria-hidden>
+    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+    <path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 0 1 9.77 24c0-1.6.27-3.14.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+  </svg>
+);
+
+/** Um quarto fotografado em 360°, girando devagar: as pontas da foto se encontram. */
+const Room = () => (
+  <div className="login-foto" aria-hidden>
+    <div className="login-giro">
+      <img src={ROOM} alt="" draggable={false} />
+      <img src={ROOM} alt="" draggable={false} />
+    </div>
+  </div>
+);
+
 export function LoginPage() {
   const [mode, setMode] = useState<Mode>('entrar');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  /** Qual botão está trabalhando. */
+  const [busy, setBusy] = useState<'' | 'google' | 'email'>('');
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
+  /** Link enviado por e-mail: a tela troca o formulário pelo aviso. */
+  const [sent, setSent] = useState(false);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const invited = window.location.pathname.includes('/convite/');
   const [google, setGoogle] = useState(false);
 
   useEffect(() => {
@@ -43,26 +68,32 @@ export function LoginPage() {
   }, []);
 
   async function enterWithGoogle() {
-    setBusy(true);
+    setBusy('google');
     setError('');
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: here(), queryParams: { prompt: 'select_account' } } });
     if (error) {
       setError(translate(error));
-      setBusy(false);
+      setBusy('');
     }
   }
 
   const change = (next: Mode) => {
     setMode(next);
     setError('');
-    setMessage('');
+    setSent(false);
   };
+
+  // Voltar da página do Google traz esta tela do jeito que estava: libera os botões.
+  useEffect(() => {
+    const back = (e: PageTransitionEvent) => e.persisted && setBusy('');
+    window.addEventListener('pageshow', back);
+    return () => window.removeEventListener('pageshow', back);
+  }, []);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
-    setBusy(true);
+    setBusy('email');
     setError('');
-    setMessage('');
     try {
       if (mode === 'entrar') {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -70,74 +101,111 @@ export function LoginPage() {
       } else if (mode === 'criar') {
         const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: here() } });
         if (error) throw error;
-        if (!data.session) setMessage('Enviamos um link para o seu e-mail. Abra-o para confirmar a conta.');
+        if (!data.session) setSent(true);
       } else {
         const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: appUrl('nova-senha') });
         if (error) throw error;
-        setMessage('Se houver uma conta com este e-mail, o link para trocar a senha chega em instantes.');
+        setSent(true);
       }
     } catch (err) {
       setError(translate(err));
+      if ((err as { code?: string }).code === 'invalid_credentials') passwordRef.current?.select();
     }
-    setBusy(false);
+    setBusy('');
   }
 
   return (
     // Cabe na tela sem rolar. Só com o teclado aberto ou o celular deitado ela rola, sem barra.
-    <main className="sem-barra flex h-dvh flex-col overflow-y-auto bg-noite lg:grid lg:grid-cols-2">
-      <section className="flex flex-1 items-center gap-4 px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-3 text-white alta:flex-col alta:items-start alta:justify-center lg:flex-col lg:items-start lg:justify-center lg:p-16">
-        <img src={LOGO} alt="" className="size-16 baixa:size-12 alta:size-24 lg:size-24" />
-        <div>
-          <h1 className="text-3xl leading-tight font-extrabold tracking-tight baixa:text-2xl alta:text-4xl lg:text-6xl">{APP_NAME}</h1>
-          <p className="max-w-md text-sm text-white/85 baixa:hidden alta:mt-2 alta:text-base lg:mt-4 lg:block lg:text-lg">Tours em 360° do seu imóvel, para qualquer pessoa visitar pelo celular.</p>
+    <main className="sem-barra flex h-dvh flex-col overflow-y-auto bg-noite lg:grid lg:grid-cols-[1.25fr_1fr]">
+      <section className="relative isolate flex min-h-24 flex-1 flex-col justify-end overflow-hidden px-6 pt-[max(0.75rem,env(safe-area-inset-top))] pb-10 text-white baixa:min-h-16 baixa:pb-8 lg:p-16">
+        <Room />
+        <div className="flex items-center gap-3">
+          <img src={LOGO} alt="" className="size-12 rounded-xl alta:size-14 lg:size-20" />
+          <h1 className="text-3xl leading-none font-extrabold tracking-tight alta:text-4xl lg:text-6xl">{APP_NAME}</h1>
         </div>
+        <p className="mt-2 max-w-md text-base leading-snug text-white baixa:hidden alta:mt-3 alta:text-lg lg:mt-5 lg:block lg:text-2xl">Seu imóvel aberto para visita, a qualquer hora, pelo celular.</p>
       </section>
-      <section className="flex items-start shrink-0 justify-center rounded-t-3xl bg-cal px-6 pt-5 pb-[max(0.5rem,env(safe-area-inset-bottom))] baixa:pt-3 lg:items-center lg:justify-start lg:rounded-none lg:p-16">
-        <form className="w-full max-w-md space-y-3 baixa:space-y-2 lg:space-y-4" onSubmit={submit}>
-          <h2 className="text-xl font-bold baixa:text-lg lg:text-2xl">{TEXT[mode].title}</h2>
-          {google && mode !== 'recuperar' && (
-            <>
-              <button type="button" className="btn-borda w-full" onClick={enterWithGoogle} disabled={busy}>
-                <svg viewBox="0 0 48 48" className="size-5" aria-hidden>
-                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
-                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
-                  <path fill="#FBBC05" d="M10.53 28.59A14.5 14.5 0 0 1 9.77 24c0-1.6.27-3.14.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
-                  <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
-                </svg>
-                Continuar com o Google
-              </button>
-              <p className="text-center text-sm leading-none text-musgo">ou use seu e-mail</p>
-            </>
-          )}
-          <div>
-            <label className="rotulo" htmlFor="email">E-mail</label>
-            <input id="email" type="email" className="campo" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+      <section className="relative -mt-6 flex shrink-0 items-start justify-center rounded-t-3xl bg-cal px-6 pt-5 pb-[max(1rem,env(safe-area-inset-bottom))] baixa:pt-3 baixa:pb-2 lg:mt-0 lg:items-center lg:rounded-none lg:p-12">
+        {sent ? (
+          <div className="w-full max-w-md space-y-4 py-2" role="status">
+            <h2 className="text-2xl font-bold">Confira seu e-mail</h2>
+            <p>
+              {mode === 'criar' ? 'Enviamos um link para ' : 'Se houver uma conta com '}
+              <strong className="break-words">{email}</strong>
+              {mode === 'criar' ? '. Abra-o para confirmar a conta e entrar.' : ', o link para trocar a senha chega em instantes.'}
+            </p>
+            <p className="text-sm text-musgo">
+              Não chegou? Olhe também a caixa de spam.
+              {mode === 'criar' && ' Se você já tinha conta com este e-mail, nada é enviado: é só entrar.'}
+            </p>
+            <button type="button" className="btn-luz w-full" onClick={() => change('entrar')}>Voltar para a entrada</button>
+            <button type="button" className="btn w-full" onClick={() => setSent(false)}>Corrigir o e-mail</button>
           </div>
-          {mode !== 'recuperar' && (
-            <div>
-              <label className="rotulo" htmlFor="senha">Senha</label>
-              <input
-                id="senha" type="password" className="campo" required minLength={mode === 'criar' ? 8 : undefined}
-                autoComplete={mode === 'criar' ? 'new-password' : 'current-password'}
-                value={password} onChange={(e) => setPassword(e.target.value)}
-              />
-              {mode === 'criar' && <p className="mt-1.5 text-sm text-musgo">Pelo menos 8 caracteres.</p>}
-            </div>
-          )}
-          <ErrorText>{error}</ErrorText>
-          {message && <p role="status" className="rounded-xl bg-luz/30 px-4 py-3 text-sm font-medium">{message}</p>}
-          <button type="submit" className="btn-luz w-full" disabled={busy}>{busy ? 'Aguarde…' : TEXT[mode].button}</button>
-          <div className="flex flex-wrap justify-between gap-x-4 text-sm font-semibold [&>button]:min-h-11 [&>button]:underline [&>button]:underline-offset-4">
-            {mode === 'entrar' ? (
-              <>
-                <button type="button" onClick={() => change('criar')}>Criar uma conta</button>
-                <button type="button" onClick={() => change('recuperar')}>Esqueci a senha</button>
-              </>
+        ) : (
+          <form className="w-full max-w-md space-y-3 baixa:space-y-2 lg:space-y-5" onSubmit={submit}>
+            {invited && mode !== 'recuperar' && <p className="font-semibold">Entre ou crie uma conta para ver o convite.</p>}
+            {mode === 'recuperar' ? (
+              <div>
+                <h2 className="text-xl font-bold lg:text-2xl">Trocar a senha</h2>
+                <p className="mt-1 text-musgo">Enviamos um link para você escolher uma senha nova.</p>
+              </div>
             ) : (
-              <button type="button" onClick={() => change('entrar')}>Já tenho conta</button>
+              <>
+                <div className="grid grid-cols-2 rounded-xl bg-linha/60 p-1" role="group" aria-label="Você já tem conta?">
+                  {(['entrar', 'criar'] as const).map((option) => (
+                    <button
+                      key={option} type="button" aria-pressed={mode === option} onClick={() => change(option)} disabled={busy !== ''}
+                      className="min-h-11 rounded-lg font-semibold text-musgo transition-colors aria-pressed:bg-white aria-pressed:text-noite aria-pressed:shadow-sm"
+                    >
+                      {option === 'entrar' ? 'Já tenho conta' : 'Sou novo aqui'}
+                    </button>
+                  ))}
+                </div>
+                {google && (
+                  <>
+                    <button type="button" className="btn-borda w-full" onClick={enterWithGoogle} disabled={busy !== ''}>
+                      <GoogleLogo />
+                      {busy === 'google' ? 'Abrindo o Google…' : 'Continuar com o Google'}
+                    </button>
+                    <p className="flex items-center gap-3 text-sm leading-none text-musgo before:h-px before:flex-1 before:bg-linha after:h-px after:flex-1 after:bg-linha">ou com e-mail</p>
+                  </>
+                )}
+              </>
             )}
-          </div>
-        </form>
+            <div>
+              <label className="rotulo" htmlFor="email">E-mail</label>
+              <input
+                id="email" type="email" className="campo" required autoComplete="email" autoCapitalize="none" spellCheck={false}
+                enterKeyHint={mode === 'recuperar' ? 'send' : 'next'} value={email} onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
+            {mode !== 'recuperar' && (
+              <div>
+                <div className="flex items-baseline justify-between">
+                  <label className="rotulo" htmlFor="senha">Senha</label>
+                  {mode === 'criar' && <span id="senha-regra" className="text-sm text-musgo">pelo menos 8 caracteres</span>}
+                </div>
+                <div className="relative">
+                  <input
+                    ref={passwordRef} id="senha" type={showPassword ? 'text' : 'password'} className="campo pr-24" required minLength={mode === 'criar' ? 8 : undefined}
+                    autoComplete={mode === 'criar' ? 'new-password' : 'current-password'} autoCapitalize="none" spellCheck={false} enterKeyHint="go"
+                    aria-describedby={mode === 'criar' ? 'senha-regra' : undefined} value={password} onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button type="button" className="absolute inset-y-0 right-0 min-w-20 rounded-xl px-3 text-sm font-semibold" aria-controls="senha" onClick={() => setShowPassword(!showPassword)}>
+                    {showPassword ? 'Ocultar' : 'Mostrar'}
+                  </button>
+                </div>
+              </div>
+            )}
+            <ErrorText>{error}</ErrorText>
+            <button type="submit" className="btn-luz w-full" disabled={busy !== ''}>{busy === 'email' ? TEXT[mode].busy : TEXT[mode].button}</button>
+            {mode !== 'criar' && (
+              <button type="button" className="mx-auto block min-h-11 px-4 text-sm font-semibold underline underline-offset-4" onClick={() => change(mode === 'entrar' ? 'recuperar' : 'entrar')}>
+                {mode === 'entrar' ? 'Esqueci a senha' : 'Voltar'}
+              </button>
+            )}
+          </form>
+        )}
       </section>
     </main>
   );

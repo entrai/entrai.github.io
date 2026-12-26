@@ -28,6 +28,10 @@ Na câmera do app, **360°** faz a volta e depois as fotos do teto e do chão, g
 - **Foto de antes:** duas fotos do mesmo cômodo, com um botão para alternar.
 - **Equipe:** quem recebe o convite edita o imóvel junto. Só quem o criou pode apagá-lo ou convidar.
 
+## Entrada na conta
+
+A foto do login (`src/assets/login-quarto.webp`) é o "hotel_room" do Poly Haven, de uso livre (CC0). Ela dá a volta sem emenda e não entra na memória do modo offline.
+
 ## Ajustes e Ajuda
 
 A foto (ou inicial) no alto da página inicial abre os **Ajustes**: nome, vibração, tempo do passeio automático, lentes, instalação, fotos guardadas, versão e sair. O **?** abre a **Ajuda**, com busca; os textos ficam em `lib/help.ts` e devem mudar junto com o app.

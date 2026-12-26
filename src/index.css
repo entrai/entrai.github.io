@@ -100,6 +100,18 @@
 @keyframes entrada-porta { from { opacity: 0; transform: scale(0.3); } }
 @keyframes entrada-letra { from { opacity: 0; transform: translateY(16px); } }
 
+/* Login: a foto 360° aparece duas vezes, lado a lado; ao andar uma largura, recomeça sem emenda. */
+.login-foto { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.login-foto::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgb(17 28 58 / 0.94) 12%, rgb(17 28 58 / 0.62) 50%, rgb(17 28 58 / 0.08) 85%);
+}
+/* Altura presa à tela, e não ao espaço livre: a foto não pula quando o formulário muda. */
+.login-giro { display: flex; width: max-content; height: 54dvh; animation: login-gira 100s linear infinite; }
+.login-giro img { height: 100%; width: auto; max-width: none; }
+@media (min-width: 1024px) { .login-giro { height: 100%; } }
+@keyframes login-gira { from { transform: translateX(-20%); } to { transform: translateX(-70%); } }
+
 .sem-barra { scrollbar-width: none; }
 .sem-barra::-webkit-scrollbar { display: none; }
 
