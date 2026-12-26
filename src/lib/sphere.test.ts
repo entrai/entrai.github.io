@@ -54,12 +54,12 @@ describe('teto e chão', () => {
     for (let p = 12; p < 48; p += 1.1) {
       for (let h = -180; h < 180; h += 1.4) {
         const gray = scene(h * RAD, p * RAD);
-        points.push({ heading: h * RAD, pitch: p * RAD, gray, colors: [gray, gray, gray] as [number, number, number] });
+        points.push({ heading: h * RAD, pitch: p * RAD, gray });
       }
     }
-    const { pose, gain } = alignShot({ heading: truth.heading + 4 * RAD, pitch: truth.pitch - 2 * RAD, roll: 0 }, { width, height, data }, focal, points);
+    const { pose, light } = alignShot({ heading: truth.heading + 4 * RAD, pitch: truth.pitch - 2 * RAD, roll: 0 }, { width, height, data }, focal, points);
     expect((pose.heading - truth.heading) / RAD).toBeCloseTo(0, 0);
     expect((pose.pitch - truth.pitch) / RAD).toBeCloseTo(0, 0);
-    expect(gain[0]).toBeCloseTo(1.25, 1);
+    expect(light).toBeCloseTo(1.25, 1);
   });
 });

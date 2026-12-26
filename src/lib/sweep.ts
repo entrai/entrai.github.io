@@ -3,6 +3,7 @@
 // vizinhas corrige os erros finos e descobre a abertura real da lente.
 import { writePano } from './gpano';
 import { canvasToJpeg } from './image';
+import { fitSlices, shiftAt } from './ringfit';
 
 const RAD = Math.PI / 180;
 /** Distância focal, em alturas do vídeo em pé, de uma câmera comum. Só o ponto de partida. */
@@ -198,6 +199,8 @@ export interface Ring {
   end: number;
   /** Lente, em alturas do vídeo. */
   focal: number;
+  /** Altura média da mira durante a volta. */
+  pitch: number;
 }
 
 export async function composeRing(slices: HTMLCanvasElement[], steps: Step[], closing: { dx: number; dy?: number } | null, focalGuess: number): Promise<Ring> {
@@ -218,6 +221,19 @@ export async function composeRing(slices: HTMLCanvasElement[], steps: Step[], cl
   const { top, bottom } = ringLimits(parts.map((p) => p.pitch), focal / sliceHeight);
   const height = Math.floor((top - bottom) * scale);
   const final = canvasOf(width, height);
+
+  // As fatias em tamanho pequeno, só para comparar umas com as outras.
+  const reduce = Math.min(1, 640 / sliceHeight);
+  const views = parts.map(({ slice, heading, pitch }) => {
+    const small = document.createElement('canvas');
+    small.width = Math.max(1, Math.round(slice.width * reduce));
+    small.height = Math.round(sliceHeight * reduce);
+    const ctx = small.getContext('2d', { willReadFrequently: true })!;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(slice, 0, 0, small.width, small.height);
+    return { heading, pitch, gray: toGray(ctx.getImageData(0, 0, small.width, small.height)) };
+  });
+  const shifts = await fitSlices(views, focal * reduce, closed, top, bottom);
   const BAND = 24; // linhas por faixa: dentro dela a curva da projeção é desprezível
 
   const paint = (part: (typeof parts)[number], turns: number[], bothSides: boolean) => {
@@ -228,14 +244,15 @@ export async function composeRing(slices: HTMLCanvasElement[], steps: Step[], cl
     const w = overlap < 8 ? Math.round(natural + 2 * (8 - overlap)) : natural;
     const { canvas: soft, ctx } = canvasOf(w, height);
     ctx.imageSmoothingQuality = 'high';
+    const shift = shifts[parts.indexOf(part)];
     const row = (y: number) => {
-      const angle = Math.max(-1.4, Math.min(1.4, top - y / scale - part.pitch));
+      const angle = Math.max(-1.4, Math.min(1.4, top - y / scale - part.pitch + shiftAt(shift.y, y / height)));
       return Math.max(0, Math.min(sliceHeight - 1, sliceHeight / 2 - focal * Math.tan(angle)));
     };
     for (let y = 0; y < height; y += BAND) {
       const end = Math.min(height, y + BAND);
       const from = row(y);
-      ctx.drawImage(part.slice, 0, from, part.slice.width, Math.max(1, row(end) - from), 0, y, w, end - y);
+      ctx.drawImage(part.slice, 0, from, part.slice.width, Math.max(1, row(end) - from), -shiftAt(shift.x, (y + end) / 2 / height) * scale, y, w, end - y);
     }
     // Emenda suave sobre a fatia da esquerda. Largura fixa: cabe na metade da
     // vizinha mesmo quando esta fatia é mais larga.
@@ -261,7 +278,7 @@ export async function composeRing(slices: HTMLCanvasElement[], steps: Step[], cl
     if (i % 12 === 11) await new Promise((r) => setTimeout(r)); // deixa a tela respirar
   }
   if (closed) paint(parts[0], turns, true);
-  return { canvas: final.canvas, closed, span, top, bottom, scale, first, end: solved.angles.at(-1)!.heading, focal: solved.focal / GRAY_HEIGHT };
+  return { canvas: final.canvas, closed, span, top, bottom, scale, first, end: solved.angles.at(-1)!.heading, focal: solved.focal / GRAY_HEIGHT, pitch: parts.reduce((sum, p) => sum + p.pitch, 0) / parts.length };
 }
 
 /** Panorâmica pronta para salvar, com a área coberta nos metadados. */

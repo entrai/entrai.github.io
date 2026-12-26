@@ -199,7 +199,7 @@ export function useSweep(videoRef: RefObject<HTMLVideoElement | null>, onPhoto: 
 
     grab(now, 0);
     setDegrees(0);
-    setHint('Gire devagar para a direita, no mesmo lugar.');
+    setHint('Cotovelos junto ao corpo. Gire devagar para a direita.');
     setState('running');
     vibrate(30);
 
@@ -242,7 +242,7 @@ export function useSweep(videoRef: RefObject<HTMLVideoElement | null>, onPhoto: 
       const moved = Math.hypot(turn(look.heading, direction.heading) * Math.cos(direction.pitch), direction.pitch - look.pitch) * DEG;
       speed = speed * 0.8 + (moved / elapsed) * 0.2;
       const near = off < 5;
-      if (!near || speed > 8) s.steadySince = 0;
+      if (!near || speed > 6) s.steadySince = 0;
       else if (!s.steadySince) s.steadySince = time;
       else if (time - s.steadySince > 350) shoot(s, direction);
       if (s.shots.length === s.targets.length) return void finish();

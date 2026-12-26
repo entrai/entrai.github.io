@@ -199,7 +199,7 @@ export function RoomCameraModal({ onPhoto, onClose, tip }: Props) {
               : sweep.state === 'running'
                 ? mode === 'full' ? 'Primeiro a volta completa. Depois, o teto e o chão.' : 'Ao completar a volta, a foto fica pronta sozinha. Dá para parar antes, a partir de 60°.'
               : mode === 'full'
-                ? 'Uma volta com o celular em pé e depois as fotos do teto e do chão, seguindo as bolinhas.'
+                ? 'Celular em pé e perto do corpo, sem esticar o braço. Uma volta e depois as fotos do teto e do chão, seguindo as bolinhas.'
                 : `Fique no meio do cômodo com o celular em pé, toque no botão e gire o corpo devagar.${hasWide ? ' A lente 0,5x mostra mais chão e teto.' : ''}`}
           </p>
           <input ref={nativeRef} type="file" accept="image/*" capture="environment" hidden onChange={pick} />

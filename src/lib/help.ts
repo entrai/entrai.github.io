@@ -38,7 +38,7 @@ export const HELP: Section[] = [
           'Espere a montagem, dê um nome e salve.',
         ],
         tips: [
-          'Gire em volta do celular, e não com o braço esticado: ele deve ficar sempre no mesmo ponto.',
+          'Cotovelos junto ao corpo, sem esticar o braço: quanto menos o celular sair do lugar, mais perfeitas ficam as emendas.',
           'Acenda todas as luzes e afaste o que estiver a menos de 1 metro.',
           'O modo 360° só aparece em celulares que liberam a lente 0,5x para o navegador. Nos outros, use Panorâmica.',
           'O botão ✓ no meio da captura salva só a volta, como panorâmica.',
