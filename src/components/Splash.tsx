@@ -16,7 +16,7 @@ function alreadySeen() {
 const seen = alreadySeen();
 
 /**
- * Entrada do app: a logo surge, a luz dá a volta na casa, o nome aparece e a
+ * Entrada do app: a logo já está no lugar, a luz dá a volta na casa, o nome aparece e a
  * tela atravessa a porta. Uma vez por abertura; um toque pula. O app carrega
  * por baixo enquanto isso.
  */
@@ -35,7 +35,7 @@ export function Splash() {
     <div className={`entrada ${phase === 'out' ? 'entrada-sai' : ''}`} onClick={() => setPhase('out')} role="presentation">
       <div className="entrada-cena">
         <div className="entrada-logo">
-          <img src={LOGO} alt="" width={224} height={224} />
+          <img src={LOGO} alt="" decoding="sync" width={224} height={224} />
           <svg viewBox="0 0 224 224" aria-hidden>
             <defs>
               <linearGradient id="entrada-luz" x1="0" x2="1">
