@@ -1,5 +1,5 @@
 // Conteúdo da Ajuda. Um texto por assunto, no passo a passo de quem está usando.
-import { BadgeCheck, Camera, ChevronsUp, CircleHelp, CloudOff, DoorOpen, Footprints, House, Info, Link2, Map as MapIcon, Rotate3d, Settings, SunMedium, Users, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Camera, ChevronsUp, CircleHelp, CloudOff, DoorOpen, Footprints, House, Info, Link2, Map as MapIcon, Rotate3d, Settings, SunMedium, UserCheck, Users, type LucideIcon } from 'lucide-react';
 
 export interface Topic {
   id: string;
@@ -131,13 +131,19 @@ export const HELP: Section[] = [
         id: 'equipe', icon: Users, title: 'Trabalhar em equipe',
         summary: 'Quem você convida edita o imóvel junto com você.',
         steps: ['Toque nos três pontinhos e escolha Equipe.', 'Toque em Convidar alguém e envie o link do convite.'],
-        tips: ['O convite vale para uma pessoa, por 7 dias.', 'Só quem criou o imóvel pode apagá-lo ou convidar.'],
+        tips: ['O convite vale para uma pessoa, por 7 dias.', 'A pessoa só entra se o e-mail dela estiver liberado no EntrAI.', 'Só quem criou o imóvel pode apagá-lo ou convidar.'],
       },
     ],
   },
   {
     title: 'Resolver problemas',
     topics: [
+      {
+        id: 'acesso', icon: UserCheck, title: 'Quem pode entrar no aplicativo',
+        summary: 'Só entra quem teve o e-mail liberado por quem administra o EntrAI.',
+        steps: ['Quem administra abre Ajustes e toca em Quem pode entrar.', 'Digita o e-mail da pessoa e toca em Liberar.', 'A pessoa abre o EntrAI e cria a conta com esse mesmo e-mail, ou entra com o Google.'],
+        tips: ['O cliente que recebe o link do tour não precisa de conta nem de liberação.', 'Bloquear alguém não apaga os imóveis dessa pessoa, e os links que ela já enviou continuam abrindo.'],
+      },
       {
         id: 'emendas', icon: Rotate3d, title: 'A foto 360° ficou com emendas ou falhas',
         summary: 'Quase sempre é o celular que mudou de lugar durante a volta.',

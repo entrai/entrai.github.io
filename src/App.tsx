@@ -4,11 +4,13 @@ import { FullScreenMessage, Loading } from './components/Feedback';
 import { useAuth } from './hooks/useAuth';
 import { isConfigured } from './lib/supabase';
 import { useQueueSync } from './hooks/useQueue';
+import { AccessPage } from './pages/AccessPage';
 import { BrandPage } from './pages/BrandPage';
 import { HelpPage } from './pages/HelpPage';
 import { HousesPage } from './pages/HousesPage';
 import { InvitePage } from './pages/InvitePage';
 import { LoginPage } from './pages/LoginPage';
+import { NoAccessPage } from './pages/NoAccessPage';
 import { NewPasswordPage } from './pages/NewPasswordPage';
 import { SettingsPage } from './pages/SettingsPage';
 
@@ -18,14 +20,15 @@ const HousePage = lazy(loadHousePage);
 const SharedTourPage = lazy(() => import('./pages/SharedTourPage'));
 
 function Private({ children }: { children: ReactNode }) {
-  const { userId, loading } = useAuth();
+  const { userId, loading, access } = useAuth();
   if (loading) return <Loading />;
-  return userId ? children : <LoginPage />;
+  if (!userId) return <LoginPage />;
+  return access.allowed ? children : <NoAccessPage />;
 }
 
 export default function App() {
-  const { userId } = useAuth();
-  useQueueSync(userId);
+  const { userId, access } = useAuth();
+  useQueueSync(access.allowed ? userId : null);
   // Baixa o tour logo depois da primeira tela, para o imóvel abrir sem espera.
   useEffect(() => {
     if (userId) void loadHousePage().catch(() => {});
@@ -45,6 +48,7 @@ export default function App() {
         <Route path="/tour/:shareToken" element={<SharedTourPage />} />
         <Route path="/convite/:token" element={<Private><InvitePage /></Private>} />
         <Route path="/ajustes" element={<Private><SettingsPage /></Private>} />
+        <Route path="/acesso" element={<Private><AccessPage /></Private>} />
         <Route path="/marca" element={<Private><BrandPage /></Private>} />
         <Route path="/ajuda" element={<HelpPage />} />
         <Route path="/nova-senha" element={<NewPasswordPage />} />

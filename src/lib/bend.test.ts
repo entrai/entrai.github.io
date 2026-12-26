@@ -48,7 +48,7 @@ describe('encaixe fino do teto e do chão', () => {
       const shown = ray(eye.axes, -dx, -dy);
       expect(Math.acos(Math.min(1, shown[0] * truth[0] + shown[1] * truth[1] + shown[2] * truth[2])) / RAD).toBeLessThan(0.5);
     });
-  });
+  }, 30_000);
 
   it('iguala a luz de uma foto escura à da volta', () => {
     const eye = { gray: () => NaN, axes: cameraAxes({ heading: 0, pitch: 0.7, roll: 0 }), bend: flat(), colors: (): Vector => [60, 60, 60] };

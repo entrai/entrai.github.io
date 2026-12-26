@@ -65,7 +65,7 @@ export function TeamSheet({ house, userId, isOwner, onLeft, onClose }: Props) {
               <button type="button" className="btn-luz flex-1" onClick={() => void navigator.clipboard.writeText(invite).then(() => setCopied(true), () => setError('Não foi possível copiar. Selecione o link e copie.'))}><Copy className="size-5" aria-hidden /> {copied ? 'Copiado' : 'Copiar'}</button>
               {'share' in navigator && <button type="button" className="btn-borda flex-1" onClick={() => void navigator.share({ title: `Equipe: ${house.title}`, url: invite }).catch(() => {})}><Share2 className="size-5" aria-hidden /> Enviar</button>}
             </div>
-            <p className="text-sm text-musgo">Vale para uma pessoa, por 7 dias. Mande só para quem deve editar o imóvel.</p>
+            <p className="text-sm text-musgo">Vale para uma pessoa, por 7 dias. O e-mail dela também precisa estar liberado no EntrAI.</p>
           </div>
         )}
         {!isOwner && <ConfirmButton label="Sair deste imóvel" question="Você deixa de ver e editar este imóvel." confirmLabel="Sair" disabled={busy} onConfirm={() => void run(async () => { await removeMember(house.id, userId); onLeft(); })} />}

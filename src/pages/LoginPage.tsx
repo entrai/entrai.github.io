@@ -3,7 +3,7 @@ import ROOM from '../assets/login-quarto.webp';
 import { ErrorText } from '../components/Feedback';
 import { errorMessage } from '../lib/api';
 import { APP_NAME, LOGO } from '../lib/brand';
-import { appUrl, isGoogleEnabled, supabase } from '../lib/supabase';
+import { appUrl, isGoogleEnabled, supabase, takeReturnError } from '../lib/supabase';
 
 type Mode = 'entrar' | 'criar' | 'recuperar';
 const TEXT: Record<Mode, { button: string; busy: string }> = {
@@ -15,7 +15,11 @@ const TEXT: Record<Mode, { button: string; busy: string }> = {
 /** Volta para a página atual: quem abriu um convite não o perde ao entrar. */
 const here = () => window.location.origin + window.location.pathname;
 
+const NOT_LISTED = 'Este e-mail não está liberado. Peça acesso a quem administra o EntrAI.';
+
 function translate(err: unknown): string {
+  // O banco recusa a conta nova e o Supabase só repassa este texto.
+  if (/database error saving new user/i.test((err as { message?: string }).message ?? '')) return NOT_LISTED;
   switch ((err as { code?: string }).code) {
     case 'invalid_credentials': return 'E-mail ou senha incorretos.';
     case 'email_not_confirmed': return 'Confirme seu e-mail pelo link que enviamos antes de entrar.';
@@ -54,7 +58,11 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   /** Qual botão está trabalhando. */
   const [busy, setBusy] = useState<'' | 'google' | 'email'>('');
-  const [error, setError] = useState('');
+  // Voltar do Google com um e-mail não liberado traz o erro no endereço.
+  const [error, setError] = useState(() => {
+    const message = takeReturnError();
+    return message && translate({ message });
+  });
   /** Link enviado por e-mail: a tela troca o formulário pelo aviso. */
   const [sent, setSent] = useState(false);
   const passwordRef = useRef<HTMLInputElement>(null);
@@ -143,7 +151,7 @@ export function LoginPage() {
           </div>
         ) : (
           <form className="w-full max-w-md space-y-3 baixa:space-y-2 lg:space-y-5" onSubmit={submit}>
-            {invited && mode !== 'recuperar' && <p className="font-semibold">Entre ou crie uma conta para ver o convite.</p>}
+            {invited && mode !== 'recuperar' && <p className="font-semibold">Entre para ver o convite. Conta nova, só com e-mail liberado.</p>}
             {mode === 'recuperar' ? (
               <div>
                 <h2 className="text-xl font-bold lg:text-2xl">Trocar a senha</h2>
@@ -199,7 +207,9 @@ export function LoginPage() {
             )}
             <ErrorText>{error}</ErrorText>
             <button type="submit" className="btn-luz w-full" disabled={busy !== ''}>{busy === 'email' ? TEXT[mode].busy : TEXT[mode].button}</button>
-            {mode !== 'criar' && (
+            {mode === 'criar' ? (
+              <p className="text-center text-sm text-musgo">Só cria conta quem teve o e-mail liberado.</p>
+            ) : (
               <button type="button" className="mx-auto block min-h-11 px-4 text-sm font-semibold underline underline-offset-4" onClick={() => change(mode === 'entrar' ? 'recuperar' : 'entrar')}>
                 {mode === 'entrar' ? 'Esqueci a senha' : 'Voltar'}
               </button>

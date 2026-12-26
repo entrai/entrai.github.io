@@ -16,6 +16,19 @@ function isSecretKey(value: string): boolean {
 }
 if (key && isSecretKey(key)) throw new Error('VITE_SUPABASE_ANON_KEY contém uma chave secreta. Use a chave anon/publishable.');
 
+// Lido antes de o Supabase limpar o endereço.
+let returnError = ['search', 'hash']
+  .map((part) => new URLSearchParams(window.location[part as 'search' | 'hash'].slice(1)).get('error_description'))
+  .find(Boolean) ?? '';
+
+/** Erro trazido no endereço ao voltar do Google. Devolve uma vez só e limpa o endereço. */
+export function takeReturnError(): string {
+  const message = returnError;
+  if (message) window.history.replaceState(window.history.state, '', window.location.pathname);
+  returnError = '';
+  return message;
+}
+
 export const isConfigured = Boolean(url && key);
 export const supabase = createClient(url || 'http://localhost:54321', key || 'nao-configurado');
 

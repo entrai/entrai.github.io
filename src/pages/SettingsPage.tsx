@@ -1,4 +1,4 @@
-import { Aperture, BadgeCheck, CircleHelp, CloudUpload, Download, HardDrive, KeyRound, LogOut, RefreshCw, Smartphone, Sparkles, SunMedium, Timer, Vibrate, Wifi } from 'lucide-react';
+import { Aperture, BadgeCheck, CircleHelp, CloudUpload, Download, HardDrive, KeyRound, LogOut, RefreshCw, Smartphone, Sparkles, SunMedium, Timer, UserCheck, Vibrate, Wifi } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { ErrorText } from '../components/Feedback';
@@ -23,7 +23,7 @@ function size(bytes: number) {
 }
 
 export function SettingsPage() {
-  const { userId, profile } = useAuth();
+  const { userId, profile, access } = useAuth();
   const navigate = useNavigate();
   const settings = useSettings();
   const canInstall = useCanInstall();
@@ -75,6 +75,12 @@ export function SettingsPage() {
       <MenuGroup title="Seus tours">
         <MenuRow icon={BadgeCheck} label="Sua marca" detail="Seu nome, foto e logo para o cliente ver" onClick={() => navigate('/marca')} />
       </MenuGroup>
+
+      {access.admin && (
+        <MenuGroup title="Administração">
+          <MenuRow icon={UserCheck} label="Quem pode entrar" detail="Libere ou bloqueie pessoas no aplicativo" onClick={() => navigate('/acesso')} />
+        </MenuGroup>
+      )}
 
       <MenuGroup title="Aprender">
         <MenuRow icon={CircleHelp} label="Ajuda" detail="Como fotografar, ligar os cômodos e compartilhar" onClick={() => navigate('/ajuda')} />

@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
-import { createContext, use, useEffect, useState, type ReactNode } from 'react';
+import { createContext, use, useCallback, useEffect, useState, type ReactNode } from 'react';
+import { myAccess, type Access } from '../lib/access';
 import { forgetEverything, recall, remember } from '../lib/offline';
 import { supabase } from '../lib/supabase';
 
@@ -15,7 +16,15 @@ interface AuthState {
   loading: boolean;
 }
 
-const AuthContext = createContext<AuthState>({ userId: null, profile: null, loading: true });
+interface AuthValue extends AuthState {
+  access: Access;
+  /** Pergunta de novo ao servidor se a conta está liberada. */
+  checkAccess: () => Promise<void>;
+}
+
+/** Até o servidor responder, abre normalmente: quem barra de verdade é o banco. */
+const OPEN: Access = { allowed: true, admin: false };
+const AuthContext = createContext<AuthValue>({ userId: null, profile: null, loading: true, access: OPEN, checkAccess: async () => {} });
 
 /**
  * Quem já entrou neste aparelho abre o app sem esperar a sessão ser conferida.
@@ -33,6 +42,24 @@ function remembered(): AuthState {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>(remembered);
+  const { userId } = state;
+  /** Resposta do servidor, presa à conta que perguntou. */
+  const [answer, setAnswer] = useState<{ userId: string; access: Access } | null>(() => recall('acesso'));
+
+  const checkAccess = useCallback(async () => {
+    if (!userId) return;
+    const access = await myAccess();
+    remember('acesso', { userId, access });
+    setAnswer({ userId, access });
+  }, [userId]);
+
+  // Ao abrir e ao voltar para o app: um bloqueio ou uma liberação aparece logo.
+  useEffect(() => {
+    const check = () => void (document.visibilityState === 'visible' && checkAccess().catch(() => {}));
+    check();
+    document.addEventListener('visibilitychange', check);
+    return () => document.removeEventListener('visibilitychange', check);
+  }, [checkAccess]);
 
   useEffect(() => {
     const apply = (session: Session | null) => {
@@ -54,7 +81,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, []);
 
-  return <AuthContext value={state}>{children}</AuthContext>;
+  const access = answer && answer.userId === userId ? answer.access : OPEN;
+  return <AuthContext value={{ ...state, access, checkAccess }}>{children}</AuthContext>;
 }
 
 export const useAuth = () => use(AuthContext);
