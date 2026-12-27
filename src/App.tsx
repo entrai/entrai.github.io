@@ -7,6 +7,7 @@ import { useQueueSync } from './hooks/useQueue';
 import { AccessPage } from './pages/AccessPage';
 import { AllHousesPage } from './pages/AllHousesPage';
 import { BrandPage } from './pages/BrandPage';
+import { DevicePage } from './pages/DevicePage';
 import { HelpPage } from './pages/HelpPage';
 import { HousesPage } from './pages/HousesPage';
 import { InvitePage } from './pages/InvitePage';
@@ -24,12 +25,13 @@ function Private({ children }: { children: ReactNode }) {
   const { userId, loading, access } = useAuth();
   if (loading) return <Loading />;
   if (!userId) return <LoginPage />;
+  if (access.device) return <DevicePage other={access.device} />;
   return access.allowed ? children : <NoAccessPage />;
 }
 
 export default function App() {
-  const { userId, access } = useAuth();
-  useQueueSync(access.allowed ? userId : null);
+  const { userId, access, loading } = useAuth();
+  useQueueSync(access.allowed && !loading ? userId : null);
   // Baixa o tour logo depois da primeira tela, para o imóvel abrir sem espera.
   useEffect(() => {
     if (userId) void loadHousePage().catch(() => {});

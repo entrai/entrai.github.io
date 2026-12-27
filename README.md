@@ -34,6 +34,8 @@ O celular gira em volta do corpo, e não de um ponto só, então girar as fotos 
 
 Só cria conta e só usa o app quem está na lista de e-mails liberados. Quem administra cuida dela em **Ajustes > Quem pode entrar**. A trava fica no banco; as telas só explicam. Em **Ajustes > Todos os imóveis**, quem administra visita os tours de todas as pessoas, só para leitura. O link do tour continua aberto para o cliente, sem conta.
 
+Cada conta funciona em um aparelho por vez. Entrar em outro pede confirmação e desconecta o anterior, com um limite de trocas. O número de aparelhos por pessoa, o limite de trocas e o prazo mudam em **Ajustes > Quem pode entrar**.
+
 A foto do login (`src/assets/login-quarto.webp`) é o "hotel_room" do Poly Haven, de uso livre (CC0). Ela dá a volta sem emenda e não entra na memória do modo offline.
 
 ## Ajustes e Ajuda

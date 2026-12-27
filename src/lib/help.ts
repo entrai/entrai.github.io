@@ -1,5 +1,5 @@
 // Conteúdo da Ajuda. Um texto por assunto, no passo a passo de quem está usando.
-import { BadgeCheck, Camera, ChevronsUp, CircleHelp, CloudOff, DoorOpen, Footprints, House, Info, Link2, Map as MapIcon, Rotate3d, Settings, SunMedium, UserCheck, Users, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Camera, ChevronsUp, CircleHelp, CloudOff, DoorOpen, Footprints, House, Info, Link2, Map as MapIcon, Rotate3d, Settings, Smartphone, SunMedium, UserCheck, Users, type LucideIcon } from 'lucide-react';
 
 export interface Topic {
   id: string;
@@ -144,6 +144,19 @@ export const HELP: Section[] = [
         summary: 'Só entra quem teve o e-mail liberado por quem administra o EntrAI.',
         steps: ['Quem administra abre Ajustes e toca em Quem pode entrar.', 'Digita o e-mail da pessoa e toca em Liberar.', 'A pessoa abre o EntrAI e cria a conta com esse mesmo e-mail, ou entra com o Google.'],
         tips: ['O cliente que recebe o link do tour não precisa de conta nem de liberação.', 'Quem administra também pode ver os imóveis de todas as pessoas, mas não altera nem apaga.', 'Bloquear alguém não apaga os imóveis dessa pessoa, e os links que ela já enviou continuam abrindo.'],
+      },
+      {
+        id: 'aparelho', icon: Smartphone, title: 'Usar a conta em outro aparelho',
+        summary: 'Cada conta funciona em um aparelho por vez. Dá para trocar, com um limite.',
+        steps: ['Entre com a sua conta no aparelho novo.', 'Toque em Usar neste aparelho. O anterior é desconectado.'],
+        tips: [
+          'O aviso mostra quantas trocas restam. Se acabarem, peça a quem administra para liberar mais uma.',
+          'Fotos ainda não enviadas ficam no aparelho antigo e sobem quando a conta voltar para ele. Espere enviar antes de trocar.',
+          'Sair e entrar de novo no mesmo aparelho não gasta troca. Limpar os dados do navegador pode gastar.',
+          'No iPhone, o app instalado e o Safari podem contar como dois aparelhos.',
+          'Quem administra vê o modelo do aparelho e o dia do último uso.',
+          'O cliente que recebe o link do tour abre em qualquer aparelho.',
+        ],
       },
       {
         id: 'emendas', icon: Rotate3d, title: 'A foto 360° ficou com emendas ou falhas',

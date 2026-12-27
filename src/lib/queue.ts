@@ -1,6 +1,7 @@
 // Fila de envio: fotos tiradas sem internet ficam no aparelho (IndexedDB) e
 // sobem sozinhas quando a conexão volta. Cada item pertence a uma conta.
 import type { PreparedPhoto } from '../types';
+import { enterDevice } from './access';
 import { createHouse, createRoom, errorMessage, isNetworkError, type NewRoom } from './api';
 import { supabase } from './supabase';
 
@@ -106,6 +107,8 @@ export async function syncQueue(userId: string) {
         if (item.kind === 'house') await refresh();
       } catch (err) {
         if (isNetworkError(err)) break; // tenta de novo depois
+        // A conta passou para outro aparelho ou foi bloqueada: as fotos esperam na fila.
+        if (!(await enterDevice().catch(() => null))?.allowed) break;
         console.error('Envio recusado:', err);
         await run('readwrite', (s) => s.put({ ...item, error: errorMessage(err) }));
       }
