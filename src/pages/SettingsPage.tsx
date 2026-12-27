@@ -1,4 +1,4 @@
-import { Aperture, BadgeCheck, CircleHelp, CloudUpload, Download, HardDrive, KeyRound, LogOut, RefreshCw, Smartphone, Sparkles, SunMedium, Timer, UserCheck, Vibrate, Wifi } from 'lucide-react';
+import { Aperture, BadgeCheck, Building2, CircleHelp, CloudUpload, Download, HardDrive, KeyRound, LogOut, RefreshCw, Smartphone, Sparkles, SunMedium, Timer, UserCheck, Vibrate, Wifi } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { ErrorText } from '../components/Feedback';
@@ -79,6 +79,7 @@ export function SettingsPage() {
       {access.admin && (
         <MenuGroup title="Administração">
           <MenuRow icon={UserCheck} label="Quem pode entrar" detail="Libere ou bloqueie pessoas no aplicativo" onClick={() => navigate('/acesso')} />
+          <MenuRow icon={Building2} label="Todos os imóveis" detail="Veja os tours de todas as pessoas" onClick={() => navigate('/todos')} />
         </MenuGroup>
       )}
 

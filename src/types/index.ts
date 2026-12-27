@@ -22,6 +22,11 @@ export interface HouseSummary {
   coverSrc: string | null;
 }
 
+/** Imóvel na lista de quem administra. */
+export interface ListedHouse extends HouseSummary {
+  ownerEmail: string;
+}
+
 export interface Room {
   id: string;
   house_id: string;

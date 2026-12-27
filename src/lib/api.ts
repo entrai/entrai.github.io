@@ -1,5 +1,5 @@
 import { FunctionsHttpError } from '@supabase/supabase-js';
-import type { Brand, FloorPlan, Hotspot, House, HouseSummary, InfoPoint, Member, PreparedPhoto, Room, ShareLink, SpherePoint, Stats, Tour } from '../types';
+import type { Brand, FloorPlan, Hotspot, House, HouseSummary, ListedHouse, InfoPoint, Member, PreparedPhoto, Room, ShareLink, SpherePoint, Stats, Tour } from '../types';
 import { prepareImage, prepareLogo, preparePortrait } from './image';
 import { recall, remember } from './offline';
 import { supabase } from './supabase';
@@ -61,6 +61,18 @@ export async function listHouses(userId: string): Promise<HouseSummary[]> {
     shared: owner_id !== userId,
     roomCount: rooms.length,
     coverSrc: signed.get(covers[i] ?? '') || null,
+  }));
+}
+
+/** Imóveis de todas as pessoas. O banco só responde a quem administra. */
+export async function listAllHouses(userId: string): Promise<ListedHouse[]> {
+  const { data, error } = await supabase.rpc('list_all_houses');
+  if (error) throw error;
+  const houses = data as { id: string; title: string; owner_id: string; owner_email: string; room_count: number; cover: string | null }[];
+  const signed = await signPaths(houses.flatMap((h) => h.cover ?? []));
+  return houses.map((h) => ({
+    id: h.id, title: h.title, shared: h.owner_id !== userId, ownerEmail: h.owner_email,
+    roomCount: h.room_count, coverSrc: signed.get(h.cover ?? '') || null,
   }));
 }
 

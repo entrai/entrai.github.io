@@ -142,7 +142,7 @@ export const HELP: Section[] = [
         id: 'acesso', icon: UserCheck, title: 'Quem pode entrar no aplicativo',
         summary: 'Só entra quem teve o e-mail liberado por quem administra o EntrAI.',
         steps: ['Quem administra abre Ajustes e toca em Quem pode entrar.', 'Digita o e-mail da pessoa e toca em Liberar.', 'A pessoa abre o EntrAI e cria a conta com esse mesmo e-mail, ou entra com o Google.'],
-        tips: ['O cliente que recebe o link do tour não precisa de conta nem de liberação.', 'Bloquear alguém não apaga os imóveis dessa pessoa, e os links que ela já enviou continuam abrindo.'],
+        tips: ['O cliente que recebe o link do tour não precisa de conta nem de liberação.', 'Quem administra também pode ver os imóveis de todas as pessoas, mas não altera nem apaga.', 'Bloquear alguém não apaga os imóveis dessa pessoa, e os links que ela já enviou continuam abrindo.'],
       },
       {
         id: 'emendas', icon: Rotate3d, title: 'A foto 360° ficou com emendas ou falhas',

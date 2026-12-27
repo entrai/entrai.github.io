@@ -80,7 +80,7 @@ function usePendingRooms(items: PendingRoom[]): TourRoom[] {
 
 export default function HousePage() {
   const houseId = useParams().houseId!;
-  const { userId } = useAuth();
+  const { userId, access } = useAuth();
   const navigate = useNavigate();
   const cacheKey = `tour:${userId}:${houseId}`;
   const { tour: sent, error, offline, reload } = useTour(cacheKey, () => loadTourOrPending(houseId, userId!), true);
@@ -110,6 +110,8 @@ export default function HousePage() {
 
   const { rooms, house, canEdit } = tour;
   const current = rooms.find((r) => r.id === currentId) ?? rooms[0];
+  // Quem administra chega aqui pela lista de todos os imóveis.
+  const home = !canEdit && access.admin ? '/todos' : '/';
 
   const currentPending = waiting.find((p) => p.id === current?.id);
   const nameOf = (id: string) => rooms.find((r) => r.id === id)?.name ?? '';
@@ -181,7 +183,7 @@ export default function HousePage() {
           }}
           offline={offline}
           onRefresh={reload}
-          onExit={() => navigate('/')}
+          onExit={() => navigate(home)}
           edit={canEdit ? {
             editing,
             onAdd: () => setPanel({ kind: 'camera' }),
@@ -208,7 +210,7 @@ export default function HousePage() {
             <div className="flex flex-col gap-3">
               {canEdit && <button type="button" className="btn-luz" onClick={() => setPanel({ kind: 'camera' })}><Camera className="size-5" aria-hidden /> Adicionar cômodo</button>}
               {canEdit && <button type="button" className="btn border border-white/40" onClick={() => setPanel({ kind: 'house' })}>Dados do imóvel</button>}
-              <Link className="btn" to="/">Voltar aos imóveis</Link>
+              <Link className="btn" to={home}>Voltar aos imóveis</Link>
             </div>
           }
         >

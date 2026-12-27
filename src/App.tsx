@@ -5,6 +5,7 @@ import { useAuth } from './hooks/useAuth';
 import { isConfigured } from './lib/supabase';
 import { useQueueSync } from './hooks/useQueue';
 import { AccessPage } from './pages/AccessPage';
+import { AllHousesPage } from './pages/AllHousesPage';
 import { BrandPage } from './pages/BrandPage';
 import { HelpPage } from './pages/HelpPage';
 import { HousesPage } from './pages/HousesPage';
@@ -49,6 +50,7 @@ export default function App() {
         <Route path="/convite/:token" element={<Private><InvitePage /></Private>} />
         <Route path="/ajustes" element={<Private><SettingsPage /></Private>} />
         <Route path="/acesso" element={<Private><AccessPage /></Private>} />
+        <Route path="/todos" element={<Private><AllHousesPage /></Private>} />
         <Route path="/marca" element={<Private><BrandPage /></Private>} />
         <Route path="/ajuda" element={<HelpPage />} />
         <Route path="/nova-senha" element={<NewPasswordPage />} />
