@@ -100,8 +100,9 @@ export const HELP: Section[] = [
         steps: ['Abra um cômodo do andar e toque nos três pontinhos.', 'Escolha Planta deste andar e envie a imagem.', 'Marque onde o cômodo fica.'],
       },
       {
-        id: 'automatico', icon: ChevronsUp, title: 'Passeio automático e olhar com o celular',
+        id: 'automatico', icon: ChevronsUp, title: 'Olhar em volta, zoom e passeio automático',
         summary: 'O botão de tocar gira a foto e troca de cômodo sozinho. A bússola acompanha o movimento do celular.',
+        steps: ['Arraste o dedo na foto para olhar em volta.', 'Afaste dois dedos na foto para aproximar. O zoom só funciona na foto do cômodo.'],
         tips: ['O tempo em cada cômodo muda em Ajustes.', 'Tocar na foto para o passeio automático.'],
       },
     ],

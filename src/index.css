@@ -15,9 +15,11 @@
 }
 
 @layer base {
+  /* Como um app: dois dedos e toque duplo não ampliam a tela, e puxar para baixo não recarrega. */
+  html, body { overscroll-behavior-y: none; touch-action: pan-x pan-y; }
   html { background: var(--color-cal); color: var(--color-noite); -webkit-tap-highlight-color: transparent; }
   body { min-height: 100dvh; }
-  button, [role='button'] { cursor: pointer; touch-action: manipulation; }
+  button, [role='button'] { cursor: pointer; touch-action: pan-x pan-y; }
   button:disabled { cursor: default; opacity: 0.55; }
   :focus-visible { outline: 3px solid var(--color-luz); outline-offset: 2px; }
   dialog { color: inherit; }
@@ -42,6 +44,9 @@
   .flutua { @apply inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl bg-noite/80 px-3 font-semibold text-white backdrop-blur-sm transition-colors hover:bg-noite; }
   .flutua[aria-pressed='true'] { @apply bg-luz text-noite; }
 }
+
+/* O zoom só existe na foto do cômodo, e quem o faz é o viewer. */
+.psv-container { touch-action: none; }
 
 /* Folha que sobe de baixo no celular e vira janela central em telas maiores. */
 .folha { margin: auto auto 0; width: 100%; max-width: 32rem; max-height: 92dvh; }

@@ -5,6 +5,7 @@ import App from './App';
 import { Splash } from './components/Splash';
 import { AuthProvider } from './hooks/useAuth';
 import './lib/install';
+import './lib/noZoom';
 import { keepUpdated } from './lib/update';
 import './index.css';
 
