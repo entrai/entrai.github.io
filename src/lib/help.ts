@@ -1,5 +1,5 @@
 // Conteúdo da Ajuda. Um texto por assunto, no passo a passo de quem está usando.
-import { BadgeCheck, Camera, ChevronsUp, CircleHelp, CloudOff, DoorOpen, Footprints, House, Info, Link2, Map as MapIcon, Rotate3d, Settings, Smartphone, SunMedium, UserCheck, Users, type LucideIcon } from 'lucide-react';
+import { Activity, BadgeCheck, Camera, ChevronsUp, CircleHelp, CloudOff, DoorOpen, Footprints, House, Info, Link2, Map as MapIcon, Rotate3d, Settings, Smartphone, SunMedium, UserCheck, Users, type LucideIcon } from 'lucide-react';
 
 export interface Topic {
   id: string;
@@ -156,6 +156,17 @@ export const HELP: Section[] = [
           'No iPhone, o app instalado e o Safari podem contar como dois aparelhos.',
           'Quem administra vê o modelo do aparelho e o dia do último uso.',
           'O cliente que recebe o link do tour abre em qualquer aparelho.',
+        ],
+      },
+      {
+        id: 'registro', icon: Activity, title: 'O que fica registrado do seu uso',
+        summary: 'O EntrAI guarda os acessos de quem tem conta. Só quem administra vê.',
+        tips: [
+          'São guardados o dia, a hora, o modelo do aparelho e as telas, imóveis e cômodos abertos.',
+          'Os registros são apagados depois de 90 dias.',
+          'O que você digita e as fotos não entram nesse registro.',
+          'O cliente que abre o tour pelo link não aparece nele.',
+          'Quem administra encontra em Ajustes, em Acessos e navegação.',
         ],
       },
       {

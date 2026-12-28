@@ -1,10 +1,12 @@
 import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { Link, Route, Routes } from 'react-router';
 import { FullScreenMessage, Loading } from './components/Feedback';
+import { useActivity } from './hooks/useActivity';
 import { useAuth } from './hooks/useAuth';
 import { isConfigured } from './lib/supabase';
 import { useQueueSync } from './hooks/useQueue';
 import { AccessPage } from './pages/AccessPage';
+import { ActivityPage } from './pages/ActivityPage';
 import { AllHousesPage } from './pages/AllHousesPage';
 import { BrandPage } from './pages/BrandPage';
 import { DevicePage } from './pages/DevicePage';
@@ -14,6 +16,7 @@ import { InvitePage } from './pages/InvitePage';
 import { LoginPage } from './pages/LoginPage';
 import { NoAccessPage } from './pages/NoAccessPage';
 import { NewPasswordPage } from './pages/NewPasswordPage';
+import { PersonActivityPage } from './pages/PersonActivityPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 // O viewer 360° é pesado: não atrasa a primeira tela.
@@ -31,7 +34,9 @@ function Private({ children }: { children: ReactNode }) {
 
 export default function App() {
   const { userId, access, loading } = useAuth();
-  useQueueSync(access.allowed && !loading ? userId : null);
+  const active = access.allowed && !loading ? userId : null;
+  useQueueSync(active);
+  useActivity(active);
   // Baixa o tour logo depois da primeira tela, para o imóvel abrir sem espera.
   useEffect(() => {
     if (userId) void loadHousePage().catch(() => {});
@@ -52,6 +57,8 @@ export default function App() {
         <Route path="/convite/:token" element={<Private><InvitePage /></Private>} />
         <Route path="/ajustes" element={<Private><SettingsPage /></Private>} />
         <Route path="/acesso" element={<Private><AccessPage /></Private>} />
+        <Route path="/atividade" element={<Private><ActivityPage /></Private>} />
+        <Route path="/atividade/:userId" element={<Private><PersonActivityPage /></Private>} />
         <Route path="/todos" element={<Private><AllHousesPage /></Private>} />
         <Route path="/marca" element={<Private><BrandPage /></Private>} />
         <Route path="/ajuda" element={<HelpPage />} />

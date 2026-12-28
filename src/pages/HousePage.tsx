@@ -19,6 +19,7 @@ import { TourScreen, type TourTask } from '../components/TourScreen';
 import { useAuth } from '../hooks/useAuth';
 import { useOnSent, usePending } from '../hooks/useQueue';
 import { useTour } from '../hooks/useTour';
+import { track } from '../lib/activity';
 import { createHotspot, errorMessage, loadTour, moveInfoPoint, updateHotspot } from '../lib/api';
 import { forget } from '../lib/offline';
 import { nextName } from '../lib/panorama';
@@ -95,6 +96,16 @@ export default function HousePage() {
   const [taskState, setTaskState] = useState({ busy: false, error: '' });
   const [focus, setFocus] = useState<SpherePoint | null>(null);
   const close = () => setPanel(null);
+
+  const opened = sent !== null;
+  // Cômodo ainda na fila de envio não existe no servidor: fica de fora.
+  const seenRoom = currentId ? sent?.rooms.find((r) => r.id === currentId)?.id : sent?.rooms[0]?.id;
+  useEffect(() => {
+    if (opened) track('imovel', houseId);
+  }, [opened, houseId]);
+  useEffect(() => {
+    if (seenRoom) track('comodo', houseId, seenRoom);
+  }, [seenRoom, houseId]);
 
   if (error) {
     return <FullScreenMessage title="Não deu para abrir o imóvel" action={<Link className="btn-luz" to="/">Voltar aos imóveis</Link>}>{error}</FullScreenMessage>;

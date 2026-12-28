@@ -1,4 +1,4 @@
-import { Aperture, BadgeCheck, Building2, CircleHelp, CloudUpload, Download, HardDrive, KeyRound, LogOut, RefreshCw, Smartphone, Sparkles, SunMedium, Timer, UserCheck, Vibrate, Wifi } from 'lucide-react';
+import { Activity, Aperture, BadgeCheck, Building2, CircleHelp, CloudUpload, Download, HardDrive, KeyRound, LogOut, RefreshCw, Smartphone, Sparkles, SunMedium, Timer, UserCheck, Vibrate, Wifi } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { ErrorText } from '../components/Feedback';
@@ -80,6 +80,7 @@ export function SettingsPage() {
         <MenuGroup title="Administração">
           <MenuRow icon={UserCheck} label="Quem pode entrar" detail="Libere ou bloqueie pessoas no aplicativo" onClick={() => navigate('/acesso')} />
           <MenuRow icon={Building2} label="Todos os imóveis" detail="Veja os tours de todas as pessoas" onClick={() => navigate('/todos')} />
+          <MenuRow icon={Activity} label="Acessos e navegação" detail="Quando cada pessoa entrou e o que abriu" onClick={() => navigate('/atividade')} />
         </MenuGroup>
       )}
 
@@ -117,6 +118,7 @@ export function SettingsPage() {
         <MenuRow icon={LogOut} label="Sair da conta" danger onClick={() => setPanel('leave')} />
       </MenuGroup>
 
+      {!access.admin && <p className="mt-8 px-2 text-center text-sm text-musgo">Quem administra o EntrAI vê quando você usa o aplicativo e as telas que abre.</p>}
       <p className="mt-8 text-center text-sm text-musgo">{APP_NAME}, tours em 360°</p>
 
       {panel === 'name' && (
